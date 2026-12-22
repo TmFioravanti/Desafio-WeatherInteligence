@@ -1,12 +1,14 @@
-FROM golang:1.22-alpine
-
+FROM golang:1.22-alpine AS build
 WORKDIR /app
 
-COPY go.mod ./
+COPY go.mod go.sum* ./
 RUN go mod download
 
 COPY . .
+# Gera o go.sum na imagem caso ele ainda não esteja no repositório.
+RUN go mod tidy && CGO_ENABLED=0 go build -o worker .
 
-RUN go build -o worker main.go
-
+FROM alpine:3.20
+WORKDIR /app
+COPY --from=build /app/worker .
 CMD ["./worker"]
