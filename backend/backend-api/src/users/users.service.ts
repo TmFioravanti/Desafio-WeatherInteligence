@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import * as bcrypt from 'bcrypt';
@@ -8,12 +12,10 @@ import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UsersService {
-  constructor(
-    @InjectModel(User.name) private userModel: Model<User>,
-  ) {}
+  constructor(@InjectModel(User.name) private userModel: Model<User>) {}
 
   async findByEmail(email: string): Promise<User | null> {
-    return this.userModel.findOne({ email }).exec();
+    return this.userModel.findOne({ email: email.toLowerCase().trim() }).exec();
   }
 
   async findById(id: string): Promise<User> {
@@ -41,10 +43,8 @@ export class UsersService {
       role: dto.role ?? 'user',
     });
 
-    const user = await created.save();
-    // Nunca exponha o hash
-    user.passwordHash;
-    return user;
+    // O hash da senha é removido da resposta pelo toJSON do schema.
+    return created.save();
   }
 
   async update(id: string, dto: UpdateUserDto): Promise<User> {
@@ -65,9 +65,7 @@ export class UsersService {
       user.passwordHash = await bcrypt.hash(dto.password, 10);
     }
 
-    const updated = await user.save();
-    updated.passwordHash ;
-    return updated;
+    return user.save();
   }
 
   async remove(id: string): Promise<void> {

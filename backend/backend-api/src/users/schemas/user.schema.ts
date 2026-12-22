@@ -19,3 +19,12 @@ export class User extends Document {
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
+
+// Toda resposta da API que converte o usuário em JSON sai sem o hash da senha.
+UserSchema.set('toJSON', {
+  versionKey: false,
+  transform: (_doc, ret) => {
+    delete (ret as { passwordHash?: string }).passwordHash;
+    return ret;
+  },
+});

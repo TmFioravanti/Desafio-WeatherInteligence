@@ -28,12 +28,16 @@ export function Dashboard() {
     api.get("/weather/insights").then((res: { data: SetStateAction<Insight | null>; }) => setInsights(res.data));
   }, []);
 
-  const exportCsv = () => {
-    window.location.href = `${import.meta.env.VITE_API_URL}/weather/export/csv`;
-  };
-
-  const exportXlsx = () => {
-    window.location.href = `${import.meta.env.VITE_API_URL}/weather/export/xlsx`;
+  // A exportação exige login, então o arquivo é baixado pelo axios (que envia
+  // o token) e entregue ao navegador como download.
+  const download = async (format: "csv" | "xlsx") => {
+    const res = await api.get(`/weather/export/${format}`, { responseType: "blob" });
+    const url = URL.createObjectURL(res.data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `weather-logs.${format}`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -41,8 +45,8 @@ export function Dashboard() {
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-semibold">Dashboard de Clima</h1>
         <div className="flex gap-2">
-          <Button onClick={exportCsv}>Exportar CSV</Button>
-          <Button onClick={exportXlsx}>Exportar XLSX</Button>
+          <Button onClick={() => download("csv")}>Exportar CSV</Button>
+          <Button onClick={() => download("xlsx")}>Exportar XLSX</Button>
         </div>
       </div>
 
@@ -71,6 +75,7 @@ export function Dashboard() {
             <th className="border px-2 py-1">Condição</th>
             <th className="border px-2 py-1">Temp (°C)</th>
             <th className="border px-2 py-1">Umidade (%)</th>
+            <th className="border px-2 py-1">Vento (m/s)</th>
           </tr>
         </thead>
         <tbody>
@@ -83,6 +88,7 @@ export function Dashboard() {
               <td className="border px-2 py-1">{log.condition}</td>
               <td className="border px-2 py-1">{log.temperature}</td>
               <td className="border px-2 py-1">{log.humidity}</td>
+              <td className="border px-2 py-1">{log.windSpeed}</td>
             </tr>
           ))}
         </tbody>
