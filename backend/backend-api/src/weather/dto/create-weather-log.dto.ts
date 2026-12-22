@@ -1,24 +1,34 @@
-import { IsString,IsNumber,IsDateString, isNumber } from "class-validator"; 
+import {
+  IsDateString,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  Max,
+  Min,
+} from 'class-validator';
 
+// Formato que o worker envia para POST /weather/logs.
+export class CreateWeatherLogDto {
+  @IsDateString()
+  timestamp: string;
 
-export class CreateWeatherLogDto{
-    @IsDateString ()
-    timestamp: string;
-    
-    @IsString ()
-    city: string;
+  @IsString()
+  @IsNotEmpty()
+  city: string;
 
-    @IsNumber ()
-    temperatura: number;
+  @IsNumber()
+  temperature: number;
 
-    @IsNumber ()
-    humidity: number;
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  humidity: number;
 
-    @IsNumber()
-    windSpeed: number;
+  @IsNumber()
+  @Min(0)
+  windSpeed: number;
 
-    @IsString ()
-    condition: string;
-
+  @IsString()
+  @IsNotEmpty()
+  condition: string;
 }
-
