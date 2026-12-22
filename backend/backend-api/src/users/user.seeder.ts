@@ -1,5 +1,4 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { UsersService } from './users.service';
 import * as bcrypt from 'bcrypt';
 import { InjectModel } from '@nestjs/mongoose';
 import { User } from './schemas/user.schema';
@@ -9,14 +8,17 @@ import { Model } from 'mongoose';
 export class AdminSeeder implements OnModuleInit {
   private readonly logger = new Logger(AdminSeeder.name);
 
-  constructor(
-    private readonly usersService: UsersService,
-    @InjectModel(User.name) private userModel: Model<User>,
-  ) {}
+  constructor(@InjectModel(User.name) private userModel: Model<User>) {}
 
   async onModuleInit() {
     const email = process.env.DEFAULT_ADMIN_EMAIL || 'admin@example.com';
-    const password = process.env.DEFAULT_ADMIN_PASSWORD || '123456';
+    const password = process.env.DEFAULT_ADMIN_PASSWORD;
+    if (!password) {
+      this.logger.warn(
+        'DEFAULT_ADMIN_PASSWORD não definida: o admin padrão não foi criado.',
+      );
+      return;
+    }
 
     const existing = await this.userModel.findOne({ email }).exec();
     if (existing) {
@@ -33,6 +35,7 @@ export class AdminSeeder implements OnModuleInit {
       role: 'admin',
     });
 
-    this.logger.log(`Admin padrão criado: ${email} / ${password}`);
+    // Nunca registrar a senha em log.
+    this.logger.log(`Admin padrão criado: ${email}`);
   }
 }
