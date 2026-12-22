@@ -1,4 +1,11 @@
-import { IsEmail, IsNotEmpty, IsString, MinLength, IsOptional } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  MinLength,
+  IsOptional,
+  IsIn,
+} from 'class-validator';
 
 export class CreateUserDto {
   @IsString()
@@ -13,6 +20,6 @@ export class CreateUserDto {
   password: string;
 
   @IsOptional()
-  @IsString()
+  @IsIn(['admin', 'user'])
   role?: 'admin' | 'user';
 }
