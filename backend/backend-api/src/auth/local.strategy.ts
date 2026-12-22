@@ -1,4 +1,4 @@
-import { Strategy } from 'passport-jwt';
+import { Strategy } from 'passport-local';
 import { PassportStrategy } from '@nestjs/passport';
 import { Injectable } from '@nestjs/common';
 import { AuthService } from './auth.service';
@@ -6,11 +6,11 @@ import { AuthService } from './auth.service';
 @Injectable()
 export class LocalStrategy extends PassportStrategy(Strategy) {
   constructor(private readonly authService: AuthService) {
-    super({ usernameField: 'email' }); // campo que vem do body
+    // O login chega com "email" e "password" no corpo da requisição.
+    super({ usernameField: 'email' });
   }
 
   async validate(email: string, password: string) {
-    const user = await this.authService.validateUser(email, password);
-    return user;
+    return this.authService.validateUser(email, password);
   }
 }
